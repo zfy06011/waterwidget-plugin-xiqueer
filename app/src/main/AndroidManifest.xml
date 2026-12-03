@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      插件只申请自己直连学校服务所需的网络权限。
+      宿主不代理校园教务请求：账户凭据属于 account.credentials.read，
+      该能力在宿主 PluginCapabilities 中被标记为 grantable=false，
+      因此插件必须在本进程内自行完成认证与会话管理，不把凭据交给宿主。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:icon="@drawable/ic_plugin"
+        android:label="@string/plugin_name"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+
+        <meta-data
+            android:name="com.water.widget.plugin.CATEGORY"
+            android:value="campus" />
+
+        <!-- 声明支持的协议版本，宿主按此判断能否协商能力 -->
+        <meta-data
+            android:name="com.water.widget.plugin.PROTOCOL_VERSION"
+            android:value="1" />
+
+        <!--
+          只申请宿主可授权的低风险能力：
+            host.notifications.local  课表/考试/考勤的本地提醒
+          刻意不申请：
+            host.network.request      校园请求需携带本校会话，交给宿主代理反而扩大凭据暴露面
+            account.credentials.read  宿主明确禁止授权
+            location.precise          宿主明确禁止授权
+        -->
+        <meta-data
+            android:name="com.water.widget.plugin.CAPABILITIES"
+            android:value="host.notifications.local" />
+
+        <activity
+            android:name=".XiqueerActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.water.widget.plugin.OPEN_UI" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".XiqueerPluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.water.widget.plugin.ACTION_PLUGIN" />
+            </intent-filter>
+        </service>
+
+    </application>
+</manifest>
